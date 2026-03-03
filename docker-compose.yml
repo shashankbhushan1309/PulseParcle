@@ -1,0 +1,47 @@
+# ══════════════════════════════════════════
+#  ParcelPulse — Docker Compose
+# ══════════════════════════════════════════
+# Production stack with PostgreSQL + Redis
+#
+# Start:  docker-compose up -d
+# Stop:   docker-compose down
+# Logs:   docker-compose logs -f app
+# ══════════════════════════════════════════
+
+version: "3.9"
+
+services:
+  # ── PostgreSQL database ──
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: parcelpulse
+      POSTGRES_USER: parcelpulse
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-parcelpulse_secret}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U parcelpulse" ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # ── ParcelPulse API + Frontend ──
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://parcelpulse:${DB_PASSWORD:-parcelpulse_secret}@db:5432/parcelpulse
+      CACHE_TTL: 300
+      CACHE_MAXSIZE: 512
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

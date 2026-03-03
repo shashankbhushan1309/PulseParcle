@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ParcelPulse — B2B E-Commerce Shipping Charge Estimator for Kirana stores">
+    <title>ParcelPulse — Shipping Charge Estimator</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+</head>
+
+<body>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="app-layout">
+
+        <!-- ═══════════ SIDEBAR ═══════════ -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">P</div>
+                <div>
+                    <h1>ParcelPulse</h1>
+                    <div class="brand-tag">B2B Shipping</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Overview</div>
+                <div class="nav-item active" data-page="dashboard">
+                    <span class="nav-icon">◈</span> Dashboard
+                </div>
+
+                <div class="nav-section-label">Shipping</div>
+                <div class="nav-item" data-page="calculator">
+                    <span class="nav-icon">⊞</span> Calculator
+                </div>
+                <div class="nav-item" data-page="warehouse">
+                    <span class="nav-icon">⊡</span> Warehouses
+                </div>
+                <div class="nav-item" data-page="comparison">
+                    <span class="nav-icon">⇔</span> Compare
+                </div>
+
+                <div class="nav-section-label">Orders</div>
+                <div class="nav-item" data-page="placeorder">
+                    <span class="nav-icon">+</span> New Order
+                </div>
+                <div class="nav-item" data-page="orders">
+                    <span class="nav-icon">≡</span> All Orders
+                </div>
+
+                <div class="nav-section-label">Data</div>
+                <div class="nav-item" data-page="customers">
+                    <span class="nav-icon">◉</span> Customers
+                </div>
+                <div class="nav-item" data-page="sellers">
+                    <span class="nav-icon">◎</span> Sellers
+                </div>
+                <div class="nav-item" data-page="products">
+                    <span class="nav-icon">▣</span> Products
+                </div>
+                <div class="nav-item" data-page="warehouses">
+                    <span class="nav-icon">⬡</span> Storage
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <span class="status-dot"></span> Online · v2.0
+            </div>
+        </aside>
+
+        <!-- ═══════════ MAIN ═══════════ -->
+        <main class="main-content">
+
+            <!-- DASHBOARD -->
+            <div class="page active" id="page-dashboard">
+                <div class="page-header">
+                    <h2>Dashboard</h2>
+                    <p>Overview of your B2B marketplace</p>
+                </div>
+
+                <div class="bento-grid" id="dashboardStats">
+                    <div class="stat-card">
+                        <div class="stat-label"><span class="dot purple"></span> Customers</div>
+                        <div class="stat-value" id="stat-customers">–</div>
+                        <div class="stat-sub">Kirana stores</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label"><span class="dot green"></span> Sellers</div>
+                        <div class="stat-value" id="stat-sellers">–</div>
+                        <div class="stat-sub">Active suppliers</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label"><span class="dot amber"></span> Products</div>
+                        <div class="stat-value" id="stat-products">–</div>
+                        <div class="stat-sub">Listed items</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label"><span class="dot blue"></span> Warehouses</div>
+                        <div class="stat-value" id="stat-warehouses">–</div>
+                        <div class="stat-sub">Fulfillment centres</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label"><span class="dot teal"></span> Orders</div>
+                        <div class="stat-value" id="stat-orders">0</div>
+                        <div class="stat-sub">Total placed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label"><span class="dot pink"></span> Revenue</div>
+                        <div class="stat-value" id="stat-revenue">₹0</div>
+                        <div class="stat-sub">Total value</div>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <div class="quick-card" onclick="navigateTo('placeorder')">
+                        <div class="qc-icon purple">+</div>
+                        <div class="qc-title">New Order</div>
+                        <div class="qc-desc">Place a B2B order with auto shipping calculation</div>
+                        <span class="qc-arrow">→</span>
+                    </div>
+                    <div class="quick-card" onclick="navigateTo('calculator')">
+                        <div class="qc-icon green">⊞</div>
+                        <div class="qc-title">Estimate Shipping</div>
+                        <div class="qc-desc">Get instant cost breakdown for any route</div>
+                        <span class="qc-arrow">→</span>
+                    </div>
+                    <div class="quick-card" onclick="navigateTo('comparison')">
+                        <div class="qc-icon amber">⇔</div>
+                        <div class="qc-title">Compare Options</div>
+                        <div class="qc-desc">Standard vs Express side-by-side pricing</div>
+                        <span class="qc-arrow">→</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Recent products</div>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Seller</th>
+                                <th>Price</th>
+                                <th>Weight</th>
+                                <th>Category</th>
+                                <th>Type</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboardProductsTable">
+                            <tr>
+                                <td colspan="6" style="text-align:center;color:var(--text-4);">Loading…</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- CALCULATOR -->
+            <div class="page" id="page-calculator">
+                <div class="page-header">
+                    <h2>Shipping Calculator</h2>
+                    <p>Calculate the shipping cost from seller to customer</p>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Shipment details</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Seller</label>
+                            <select class="form-select" id="calc-seller">
+                                <option value="">Select seller…</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Customer</label>
+                            <select class="form-select" id="calc-customer">
+                                <option value="">Select customer…</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Product</label>
+                            <select class="form-select" id="calc-product">
+                                <option value="">Select product…</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Speed</label>
+                                <select class="form-select" id="calc-speed">
+                                    <option value="standard">Standard</option>
+                                    <option value="express">Express</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Quantity</label>
+                                <input class="form-input" type="number" id="calc-qty" value="1" min="1">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary btn-full btn-lg" id="calcBtn"
+                            onclick="calculateShipping()">Calculate</button>
+                    </div>
+                    <div id="calcResult">
+                        <div class="card">
+                            <div class="empty-state">
+                                <div class="empty-icon">⊞</div>
+                                <p>Configure the shipment and calculate to see the cost breakdown</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NEAREST WAREHOUSE -->
+            <div class="page" id="page-warehouse">
+                <div class="page-header">
+                    <h2>Nearest Warehouse</h2>
+                    <p>Find the closest fulfilment centre for a seller</p>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Search</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Seller</label>
+                            <select class="form-select" id="wh-seller">
+                                <option value="">Select…</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Product</label>
+                            <select class="form-select" id="wh-product">
+                                <option value="">Select…</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary btn-full btn-lg" id="whBtn"
+                            onclick="findNearestWarehouse()">Find</button>
+                        <div id="whResult"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">All warehouses</div>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>City</th>
+                                    <th>Lat</th>
+                                    <th>Long</th>
+                                </tr>
+                            </thead>
+                            <tbody id="whAllTable">
+                                <tr>
+                                    <td colspan="4" style="text-align:center;color:var(--text-4);">Loading…</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COST COMPARISON -->
+            <div class="page" id="page-comparison">
+                <div class="page-header">
+                    <h2>Standard vs Express</h2>
+                    <p>Compare delivery options to make the best decision</p>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Compare shipping costs</div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Seller</label>
+                            <select class="form-select" id="cmp-seller">
+                                <option value="">Select…</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Customer</label>
+                            <select class="form-select" id="cmp-customer">
+                                <option value="">Select…</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Product</label>
+                            <select class="form-select" id="cmp-product">
+                                <option value="">Select…</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Quantity</label>
+                            <input class="form-input" type="number" id="cmp-qty" value="1" min="1">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-full btn-lg" id="cmpBtn"
+                        onclick="compareShipping()">Compare</button>
+                </div>
+                <div id="cmpResult"></div>
+            </div>
+
+            <!-- PLACE ORDER -->
+            <div class="page" id="page-placeorder">
+                <div class="page-header">
+                    <h2>New Order</h2>
+                    <p>Place a B2B order — warehouse and shipping calculated automatically</p>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Order form</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Seller</label>
+                            <select class="form-select" id="order-seller">
+                                <option value="">Select seller…</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Product</label>
+                            <select class="form-select" id="order-product">
+                                <option value="">Select product…</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Customer (your store)</label>
+                            <select class="form-select" id="order-customer">
+                                <option value="">Select store…</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Quantity</label>
+                                <input class="form-input" type="number" id="order-qty" value="1" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Speed</label>
+                                <select class="form-select" id="order-speed">
+                                    <option value="standard">Standard</option>
+                                    <option value="express">Express</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Payment</label>
+                            <select class="form-select" id="order-payment">
+                                <option value="cod">Cash on Delivery</option>
+                                <option value="credit">Store Credit</option>
+                                <option value="paid">Prepaid</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Delivery notes</label>
+                            <input class="form-input" type="text" id="order-notes"
+                                placeholder="e.g. Deliver before 10 AM…">
+                        </div>
+                        <button class="btn btn-success btn-full btn-lg" id="orderBtn" onclick="placeOrder()">Place
+                            Order</button>
+                    </div>
+                    <div id="orderResult">
+                        <div class="card">
+                            <div class="empty-state">
+                                <div class="empty-icon">+</div>
+                                <p>Fill in the order details. Warehouse, shipping, and GST invoice are auto-calculated.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MY ORDERS -->
+            <div class="page" id="page-orders">
+                <div class="page-header">
+                    <h2>All Orders</h2>
+                    <p>Track and manage B2B orders</p>
+                </div>
+                <div id="ordersList">
+                    <div class="card">
+                        <div class="empty-state">
+                            <div class="empty-icon">≡</div>
+                            <p>No orders yet. Place your first order to get started.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CUSTOMERS -->
+            <div class="page" id="page-customers">
+                <div class="page-header">
+                    <h2>Customers</h2>
+                    <p>Registered Kirana stores</p>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">All Customers</div>
+                        <button class="btn btn-primary btn-sm" onclick="openModal('customer')">+ Add Customer</button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Store</th>
+                                <th>Phone</th>
+                                <th>City</th>
+                                <th>GST</th>
+                                <th>Credit</th>
+                                <th>Location</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customersTable">
+                            <tr>
+                                <td colspan="7" style="text-align:center;color:var(--text-4)">Loading…</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SELLERS -->
+            <div class="page" id="page-sellers">
+                <div class="page-header">
+                    <h2>Sellers</h2>
+                    <p>Product suppliers</p>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">All Sellers</div>
+                        <button class="btn btn-primary btn-sm" onclick="openModal('seller')">+ Add Seller</button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Phone</th>
+                                <th>City</th>
+                                <th>Rating</th>
+                                <th>Verified</th>
+                                <th>Location</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sellersTable">
+                            <tr>
+                                <td colspan="7" style="text-align:center;color:var(--text-4)">Loading…</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PRODUCTS -->
+            <div class="page" id="page-products">
+                <div class="page-header">
+                    <h2>Products</h2>
+                    <p>All marketplace items</p>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">All Products</div>
+                        <button class="btn btn-primary btn-sm" onclick="openModal('product')">+ Add Product</button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Product</th>
+                                <th>Seller</th>
+                                <th>Price</th>
+                                <th>Weight</th>
+                                <th>Category</th>
+                                <th>Fragile</th>
+                                <th>MOQ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTable">
+                            <tr>
+                                <td colspan="8" style="text-align:center;color:var(--text-4)">Loading…</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- WAREHOUSES -->
+            <div class="page" id="page-warehouses">
+                <div class="page-header">
+                    <h2>Storage Facilities</h2>
+                    <p>Fulfilment centres across India</p>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">All Warehouses</div>
+                        <button class="btn btn-primary btn-sm" onclick="openModal('warehouse')">+ Add Warehouse</button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>City</th>
+                                <th>State</th>
+                                <th>Capacity</th>
+                                <th>Utilization</th>
+                                <th>Location</th>
+                            </tr>
+                        </thead>
+                        <tbody id="warehousesTable">
+                            <tr>
+                                <td colspan="7" style="text-align:center;color:var(--text-4)">Loading…</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- SLIDE-OVER MODAL -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal()"></div>
+    <div class="modal-panel" id="modalPanel">
+        <div class="modal-header">
+            <h3 id="modalTitle">Add New</h3>
+            <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-success" id="modalSubmitBtn" onclick="submitModal()">Save</button>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+
+</html>
